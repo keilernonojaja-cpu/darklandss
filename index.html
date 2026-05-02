@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reportes - SS Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ===== LOGIN PAGE ===== */
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .login-container h1 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .login-container p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .login-form input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 10px rgba(42, 82, 152, 0.3);
+        }
+
+        .login-form button {
+            padding: 12px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(42, 82, 152, 0.3);
+        }
+
+        .login-error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .login-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .login-type-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .login-type-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        /* ===== ADMIN BUTTON (Hidden) ===== */
+        .admin-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .admin-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ===== MAIN DASHBOARD ===== */
+        .main-container {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+
+        .main-container.active {
+            display: flex;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .header-info span {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .content {
+            display: flex;
+            flex: 1;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 250px;
+            background: white;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-btn {
+            padding: 12px 15px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .sidebar-btn:hover,
+        .sidebar-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* ===== FORM SECTION ===== */
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+        }
+
+        .form-card h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 10px rgba(42, 82, 152, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .form-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .reset-btn {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #7f8c8d;
+        }
+
+        /* ===== DASHBOARD SECTION ===== */
+        .dashboard-section {
+            display: none;
+        }
+
+        .dashboard-section.active {
+            display: block;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-header h3 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .category-count {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .category-content {
+            padding: 15px;
+        }
+
+        .report-item {
+            background: #f9f9f9;
+            border-left: 4px solid #2a5298;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .report-item:hover {
+            background: #f0f5fb;
+            transform: translateX(5px);
+        }
+
+        .report-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .report-item-name {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .report-item-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .report-item-content {
+            display: none;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .report-item.expanded .report-item-content {
+            display: block;
+        }
+
+        .report-detail {
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .report-detail-label {
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 3px;
+        }
+
+        .report-detail-value {
+            color: #666;
+            padding-left: 10px;
+            word-break: break-word;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 30px 15px;
+            font-size: 14px;
+        }
+
+        /* ===== ADMIN LOGIN MODAL ===== */
+        .admin-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-modal.active {
+            display: flex;
+        }
+
+        .admin-modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 350px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .admin-modal-content h2 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .admin-modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .admin-modal-content input:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.3);
+        }
+
+        .admin-modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .admin-modal-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .admin-submit {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .admin-submit:hover {
+            background: #c0392b;
+        }
+
+        .admin-cancel {
+            background: #ddd;
+            color: #333;
+        }
+
+        .admin-cancel:hover {
+            background: #bbb;
+        }
+
+        .admin-error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 30px;
+            }
+
+            .content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .sidebar-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar-btn {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .header-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div class="login-container" id="loginContainer">
+        <h1>🔐 SS Panel</h1>
+        <p>Sistema de Reportes de Seguridad</p>
+
+        <div class="login-type-selector">
+            <button class="login-type-btn active" data-type="helper">Helper</button>
+            <button class="login-type-btn" data-type="admin">Admin</button>
+        </div>
+
+        <form class="login-form" id="loginForm">
+            <input type="text" id="username" placeholder="Usuario" required>
+            <input type="password" id="password" placeholder="Contraseña" required>
+            <button type="submit">Ingresar</button>
+            <div class="login-error" id="loginError"></div>
+        </form>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div class="main-container" id="mainContainer">
+        <div class="header">
+            <h1>SS Panel - Bienvenido</h1>
+            <div class="header-info">
+                <span id="userInfo"></span>
+                <button class="logout-btn" id="logoutBtn">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- SIDEBAR -->
+            <div class="sidebar">
+                <h3>Menú</h3>
+                <div class="sidebar-menu">
+                    <button class="sidebar-btn active" data-section="form">Nuevo Reporte</button>
+                    <button class="sidebar-btn" data-section="dashboard">Ver Reportes</button>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="main-content">
+                <!-- FORM SECTION -->
+                <div class="form-section active" id="formSection">
+                    <div class="form-card">
+                        <h2>📋 Crear Nuevo Reporte</h2>
+                        <div class="success-message" id="successMessage">
+                            ✓ Reporte guardado exitosamente
+                        </div>
+                        <form id="reportForm" class="form-group">
+                            <div class="form-group">
+                                <label for="reportUser">Usuario:</label>
+                                <input type="text" id="reportUser" placeholder="Nombre del usuario" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reportSS">SS (Situación de Seguridad):</label>
+                                <textarea id="reportSS" placeholder="Describe la situación de seguridad..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reportStaff">Staff:</label>
+                                <input type="text" id="reportStaff" placeholder="Nombre del staff involucrado" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reportHacks">Sospechas de Hacks:</label>
+                                <textarea id="reportHacks" placeholder="Describe las sospechas de hacks o actividad sospechosa..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reportNota">Nota:</label>
+                                <textarea id="reportNota" placeholder="Notas adicionales..."></textarea>
+                            </div>
+
+                            <div class="form-buttons">
+                                <button type="submit" class="submit-btn">Enviar Reporte</button>
+                                <button type="reset" class="reset-btn">Limpiar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD SECTION -->
+                <div class="dashboard-section" id="dashboardSection">
+                    <h2 style="color: #1e3c72; margin-bottom: 25px;">📊 Reportes Registrados</h2>
+                    <div class="categories" id="categoriesContainer">
+                        <!-- Categories will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN BUTTON -->
+    <button class="admin-button" id="adminButton" title="Panel Admin">👤</button>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div class="admin-modal" id="adminModal">
+        <div class="admin-modal-content">
+            <h2>Acceso Admin</h2>
+            <div class="admin-error" id="adminError"></div>
+            <input type="password" id="adminPassword" placeholder="Contraseña Admin" />
+            <div class="admin-modal-buttons">
+                <button class="admin-submit" id="adminSubmitBtn">Acceder</button>
+                <button class="admin-cancel" id="adminCancelBtn">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== STATE ===== 
+        let currentUser = null;
+        let userType = 'helper';
+        let reports = [];
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', () => {
+            loadReports();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Login type selector
+            document.querySelectorAll('.login-type-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.login-type-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    userType = e.target.dataset.type;
+                });
+            });
+
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+
+            // Report form
+            document.getElementById('reportForm').addEventListener('submit', handleReportSubmit);
+
+            // Sidebar menu
+            document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    showSection(e.target.dataset.section);
+                });
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+            // Admin button
+            document.getElementById('adminButton').addEventListener('click', showAdminModal);
+            document.getElementById('adminCancelBtn').addEventListener('click', closeAdminModal);
+            document.getElementById('adminSubmitBtn').addEventListener('click', handleAdminLogin);
+        }
+
+        // ===== LOGIN HANDLER =====
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('loginError');
+
+            // Validate
+            if (!username || !password) {
+                errorEl.textContent = 'Por favor completa todos los campos';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            // Admin login
+            if (userType === 'admin') {
+                if (username === 'admin' && password === 'darkland') {
+                    loginUser(username, 'admin');
+                } else {
+                    errorEl.textContent = 'Credenciales de admin inválidas';
+                    errorEl.style.display = 'block';
+                }
+                return;
+            }
+
+            // Helper login - accept any username/password
+            if (username.length > 0 && password.length > 0) {
+                loginUser(username, 'helper');
+            } else {
+                errorEl.textContent = 'Datos inválidos';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        function loginUser(username, type) {
+            currentUser = {
+                username: username,
+                type: type,
+                loginTime: new Date()
+            };
+
+            // Hide login, show dashboard
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('mainContainer').classList.add('active');
+
+            // Update user info
+            const typeLabel = type === 'admin' ? '👤 Admin' : '👥 Helper';
+            document.getElementById('userInfo').textContent = `${typeLabel} - ${username}`;
+
+            // Clear form
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginError').style.display = 'none';
+
+            // Render dashboard
+            renderDashboard();
+        }
+
+        // ===== REPORT SUBMISSION =====
+        function handleReportSubmit(e) {
+            e.preventDefault();
+
+            const report = {
+                id: Date.now(),
+                usuario: document.getElementById('reportUser').value,
+                ss: document.getElementById('reportSS').value,
+                staff: document.getElementById('reportStaff').value,
+                hacks: document.getElementById('reportHacks').value,
+                nota: document.getElementById('reportNota').value,
+                fecha: new Date().toLocaleString('es-ES'),
+                autor: currentUser.username
+            };
+
+            reports.push(report);
+            saveReports();
+
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+
+            // Clear form
+            document.getElementById('reportForm').reset();
+
+            // Refresh dashboard
+            renderDashboard();
+        }
+
+        // ===== DASHBOARD =====
+        function renderDashboard() {
+            const categories = {};
+
+            // Group by staff
+            reports.forEach(report => {
+                if (!categories[report.staff]) {
+                    categories[report.staff] = [];
+                }
+                categories[report.staff].push(report);
+            });
+
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '';
+
+            if (Object.keys(categories).length === 0) {
+                container.innerHTML = '<div class="empty-message">No hay reportes aún</div>';
+                return;
+            }
+
+            Object.keys(categories).sort().forEach(staff => {
+                const categoryCard = document.createElement('div');
+                categoryCard.className = 'category-card';
+
+                const categoryHeader = document.createElement('div');
+                categoryHeader.className = 'category-header';
+                categoryHeader.innerHTML = `
+                    <h3>${staff}</h3>
+                    <div class="category-count">${categories[staff].length}</div>
+                `;
+
+                const categoryContent = document.createElement('div');
+                categoryContent.className = 'category-content';
+
+                categories[staff].forEach(report => {
+                    const reportItem = document.createElement('div');
+                    reportItem.className = 'report-item';
+                    reportItem.innerHTML = `
+                        <div class="report-item-header">
+                            <span class="report-item-name">${report.usuario}</span>
+                            <span class="report-item-date">${report.fecha}</span>
+                        </div>
+                        <div class="report-item-content">
+                            <div class="report-detail">
+                                <div class="report-detail-label">👤 Usuario:</div>
+                                <div class="report-detail-value">${report.usuario}</div>
+                            </div>
+                            <div class="report-detail">
+                                <div class="report-detail-label">🔒 SS (Situación de Seguridad):</div>
+                                <div class="report-detail-value">${report.ss}</div>
+                            </div>
+                            <div class="report-detail">
+                                <div class="report-detail-label">👨‍💼 Staff:</div>
+                                <div class="report-detail-value">${report.staff}</div>
+                            </div>
+                            <div class="report-detail">
+                                <div class="report-detail-label">⚠️ Sospechas de Hacks:</div>
+                                <div class="report-detail-value">${report.hacks}</div>
+                            </div>
+                            <div class="report-detail">
+                                <div class="report-detail-label">📝 Nota:</div>
+                                <div class="report-detail-value">${report.nota || 'N/A'}</div>
+                            </div>
+                            <div class="report-detail">
+                                <div class="report-detail-label">📅 Fecha:</div>
+                                <div class="report-detail-value">${report.fecha}</div>
+                            </div>
+                            <div class="report-detail">
+                                <div class="report-detail-label">✍️ Autor:</div>
+                                <div class="report-detail-value">${report.autor}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    reportItem.addEventListener('click', () => {
+                        reportItem.classList.toggle('expanded');
+                    });
+
+                    categoryContent.appendChild(reportItem);
+                });
+
+                categoryCard.appendChild(categoryHeader);
+                categoryCard.appendChild(categoryContent);
+                container.appendChild(categoryCard);
+            });
+        }
+
+        // ===== SECTION NAVIGATION =====
+        function showSection(section) {
+            document.querySelectorAll('.form-section, .dashboard-section').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            if (section === 'form') {
+                document.getElementById('formSection').classList.add('active');
+            } else if (section === 'dashboard') {
+                document.getElementById('dashboardSection').classList.add('active');
+                renderDashboard();
+            }
+        }
+
+        // ===== ADMIN LOGIN =====
+        function showAdminModal() {
+            document.getElementById('adminModal').classList.add('active');
+            document.getElementById('adminPassword').focus();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.remove('active');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminError').style.display = 'none';
+        }
+
+        function handleAdminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            const errorEl = document.getElementById('adminError');
+
+            if (password === 'darkland') {
+                closeAdminModal();
+                // Switch to admin view / panel
+                if (currentUser && currentUser.type !== 'admin') {
+                    alert('Debes estar logeado como admin. Por favor inicia sesión nuevamente.');
+                }
+            } else {
+                errorEl.textContent = 'Contraseña incorrecta';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        // ===== LOGOUT =====
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('mainContainer').classList.remove('active');
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+            document.getElementById('adminModal').classList.remove('active');
+        }
+
+        // ===== STORAGE =====
+        function saveReports() {
+            localStorage.setItem('ssReports', JSON.stringify(reports));
+        }
+
+        function loadReports() {
+            const stored = localStorage.getItem('ssReports');
+            reports = stored ? JSON.parse(stored) : [];
+        }
+    </script>
+</body>
+</html>
